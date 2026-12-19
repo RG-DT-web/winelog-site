@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>WineLog</title>
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: light dark; --text: #1C1416; --muted: #6B5D61; --bg: #FFFFFF;
+  --card: #F6EDEF; --primary: #7B1E3A; --on-primary: #FFFFFF; --border: #E2D3D7; }
+@media (prefers-color-scheme: dark) { :root { --text: #F7F1F2; --muted: #B9AAAE; --bg: #120D0E;
+  --card: #231A1C; --primary: #C9576F; --on-primary: #FFFFFF; --border: #3A2D31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--text); background: var(--bg); }
+header, main, footer { max-width: 760px; margin: 0 auto; padding: 16px 20px; }
+header { border-bottom: 1px solid var(--border); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--primary); text-decoration: none; }
+.brand img { border-radius: 10px; }
+h1 { font-size: 30px; line-height: 1.2; color: var(--primary); }
+h2 { font-size: 20px; margin-top: 0; }
+section { background: var(--card); border-radius: 14px; padding: 16px 20px; margin: 16px 0; }
+a { color: var(--primary); }
+.lead { font-size: 19px; color: var(--muted); }
+.small, footer { font-size: 14px; color: var(--muted); }
+.button { display: inline-block; background: var(--primary); color: var(--on-primary); padding: 12px 22px; border-radius: 12px;
+  text-decoration: none; font-weight: 700; }
+footer { border-top: 1px solid var(--border); margin-top: 32px; }
+</style>
+</head>
+<body>
+<header><span class="brand"><img src="icon.png" alt="" width="40" height="40"> WineLog</span></header>
+<main>
+<h1 id="message"></h1>
+<p id="hint"></p>
+<p><a id="open" class="button" hidden></a></p>
+</main>
+<script>
+var texts = {"nl":{"confirmed":"Je e-mailadres is bevestigd.","confirmedHint":"Op je telefoon: tik op de knop hieronder. Op een computer: open WineLog op je telefoon en log in met je e-mailadres en wachtwoord.","recovery":"Tik op de knop om in WineLog een nieuw wachtwoord te kiezen. Dat werkt alleen op de telefoon waar WineLog op staat.","emailChanged":"Gelukt! Je nieuwe e-mailadres is bevestigd.","halfway":"Bijna klaar: deze bevestiging is binnen. Tik ook op de link in de e-mail die naar je andere adres is gestuurd.","error":"Deze link is verlopen of al gebruikt. Vraag in de app een nieuwe e-mail aan.","open":"Open WineLog"},"en":{"confirmed":"Your email address is confirmed.","confirmedHint":"On your phone: tap the button below. On a computer: open WineLog on your phone and sign in with your email address and password.","recovery":"Tap the button to choose a new password in WineLog. This only works on the phone where WineLog is installed.","emailChanged":"Done! Your new email address is confirmed.","halfway":"Almost done: this confirmation is in. Also tap the link in the email sent to your other address.","error":"This link has expired or was already used. Request a new email in the app.","open":"Open WineLog"},"fr":{"confirmed":"Votre adresse e-mail est confirmée.","confirmedHint":"Sur votre téléphone : touchez le bouton ci-dessous. Sur un ordinateur : ouvrez WineLog sur votre téléphone et connectez-vous avec votre adresse e-mail et votre mot de passe.","recovery":"Touchez le bouton pour choisir un nouveau mot de passe dans WineLog. Cela ne fonctionne que sur le téléphone où WineLog est installé.","emailChanged":"C’est fait ! Votre nouvelle adresse e-mail est confirmée.","halfway":"Presque terminé : cette confirmation est reçue. Touchez aussi le lien dans l’e-mail envoyé à votre autre adresse.","error":"Ce lien a expiré ou a déjà été utilisé. Demandez un nouvel e-mail dans l’app.","open":"Ouvrir WineLog"},"de":{"confirmed":"Deine E-Mail-Adresse ist bestätigt.","confirmedHint":"Auf dem Handy: Tippe unten auf die Schaltfläche. Am Computer: Öffne WineLog auf deinem Handy und melde dich mit E-Mail-Adresse und Passwort an.","recovery":"Tippe auf die Schaltfläche, um in WineLog ein neues Passwort zu wählen. Das funktioniert nur auf dem Handy, auf dem WineLog installiert ist.","emailChanged":"Geschafft! Deine neue E-Mail-Adresse ist bestätigt.","halfway":"Fast geschafft: Diese Bestätigung ist angekommen. Tippe auch auf den Link in der E-Mail an deine andere Adresse.","error":"Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere in der App eine neue E-Mail an.","open":"WineLog öffnen"},"it":{"confirmed":"Il tuo indirizzo email è confermato.","confirmedHint":"Sul telefono: tocca il pulsante qui sotto. Su un computer: apri WineLog sul telefono e accedi con email e password.","recovery":"Tocca il pulsante per scegliere una nuova password in WineLog. Funziona solo sul telefono dove è installato WineLog.","emailChanged":"Fatto! Il tuo nuovo indirizzo email è confermato.","halfway":"Quasi fatto: questa conferma è arrivata. Tocca anche il link nell’email inviata al tuo altro indirizzo.","error":"Questo link è scaduto o è già stato usato. Richiedi una nuova email nell’app.","open":"Apri WineLog"},"es":{"confirmed":"Tu correo está confirmado.","confirmedHint":"En el teléfono: toca el botón de abajo. En un ordenador: abre WineLog en tu teléfono e inicia sesión con tu correo y contraseña.","recovery":"Toca el botón para elegir una contraseña nueva en WineLog. Solo funciona en el teléfono donde está instalado WineLog.","emailChanged":"¡Listo! Tu nuevo correo está confirmado.","halfway":"Casi listo: esta confirmación ha llegado. Toca también el enlace del correo enviado a tu otra dirección.","error":"Este enlace ha caducado o ya se usó. Pide un correo nuevo en la app.","open":"Abrir WineLog"},"pl":{"confirmed":"Twój adres e-mail jest potwierdzony.","confirmedHint":"Na telefonie: dotknij przycisku poniżej. Na komputerze: otwórz WineLog na telefonie i zaloguj się adresem e-mail i hasłem.","recovery":"Dotknij przycisku, aby wybrać nowe hasło w WineLog. Działa to tylko na telefonie, na którym jest zainstalowany WineLog.","emailChanged":"Gotowe! Twój nowy adres e-mail jest potwierdzony.","halfway":"Prawie gotowe: to potwierdzenie dotarło. Dotknij też linku w e-mailu wysłanym na Twój drugi adres.","error":"Ten link wygasł lub został już użyty. Poproś w aplikacji o nowy e-mail.","open":"Otwórz WineLog"}};
+var lang = (navigator.language || 'en').slice(0, 2);
+var tx = texts[lang] || texts.en;
+document.documentElement.lang = texts[lang] ? lang : 'en';
+var hash = location.hash.slice(1);
+var params = new URLSearchParams(hash || location.search.slice(1));
+var type = params.get('type');
+var message, hint = '', openApp = false;
+if (params.get('error_code') || params.get('error')) { message = tx.error; }
+else if (params.get('access_token')) {
+  openApp = true;
+  if (type === 'recovery') message = tx.recovery;
+  else if (type === 'email_change') message = tx.emailChanged;
+  else { message = tx.confirmed; hint = tx.confirmedHint; }
+} else if (params.get('message')) { message = tx.halfway; }
+else { message = tx.error; }
+document.getElementById('message').textContent = message;
+document.getElementById('hint').textContent = hint;
+var button = document.getElementById('open');
+if (openApp) {
+  var target = 'winelog://auth/callback#' + hash;
+  button.textContent = tx.open;
+  button.href = target;
+  button.hidden = false;
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) location.href = target;
+}
+// Inloggegevens niet in de geschiedenis laten staan.
+history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
